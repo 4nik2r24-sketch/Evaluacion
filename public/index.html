@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Productos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h2>Agregar Nuevo Producto</h2>
+    <form id="productForm">
+        <input type="text" id="nombre" placeholder="Nombre del producto" required>
+        <input type="number" id="precio" placeholder="Precio" required>
+        <input type="text" id="apiKey" placeholder="API Key (secreto-123)" required>
+        <button type="submit">Crear Producto</button>
+    </form>
+
+    <h2>Lista de Productos</h2>
+    <ul id="listaProductos"></ul>
+
+    <script>
+        const cargarProductos = async () => {
+            const res = await fetch('/items');
+            const data = await res.json();
+            const ul = document.getElementById('listaProductos');
+            
+            ul.innerHTML = data.map(p => `<li>[ID: ${p.id}] ${p.nombre} <strong>$${p.precio}</strong></li>`).join('');
+        };
+
+        document.getElementById('productForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nombre = document.getElementById('nombre').value;
+            const precio = document.getElementById('precio').value;
+            const apiKey = document.getElementById('apiKey').value;
+
+            const response = await fetch('/items', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'x-api-key': apiKey
+                },
+                body: JSON.stringify({ nombre, precio })
+            });
+
+            const data = await response.json();
+            if (response.ok) {
+                alert('Producto creado!');
+                document.getElementById('productForm').reset(); // Limpia el formulario
+                cargarProductos();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        });
+
+        cargarProductos();
+    </script>
+</body>
+</html>
